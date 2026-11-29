@@ -255,6 +255,7 @@ export default {
         try {
 
           const areaRoles = [
+            //settings.get("teamRoles.admin"), // Admin - Noch hinzufügen, wenn Admins auch Bereichswechsel haben sollen in einstellung
             settings.get("teamRoles.developer"), // Developer
             settings.get("teamRoles.srModerator"), // Sr-Moderator
             settings.get("teamRoles.moderator"), // Moderator
