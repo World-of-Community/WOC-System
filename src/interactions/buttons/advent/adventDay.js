@@ -188,9 +188,9 @@ export default {
           // angeschlossen werden.
           return interaction.reply({
             content:
-              `> \`🎁\` **${dayNumber}. Dezember**\n\n` +
-              `> \`💰\` » Belohnung: **${reward.value} Server-Coins**\n\n` +
-              "> `⚠️` » Die Coins-Auszahlung ist noch nicht mit deinem Coins-System verbunden.",
+              `> \`🎁\` » **${dayNumber}. Dezember**\n\n` +
+              `> \`💰\` » Belohnung: **${reward.value} Coins**\n\n` +
+              "> `⚠️` » Die Coins-Auszahlung ist noch nicht mit Coins-System verbunden.",
             flags: MessageFlags.Ephemeral,
           });
         }
