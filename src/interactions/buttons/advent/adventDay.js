@@ -63,15 +63,41 @@
 //
 
 
+
 import { MessageFlags } from "discord.js";
 import Advent from "#models/Advent.js";
 import { settings } from "#core/settings.js";
 
 const rewards = {
+  1: { type: "coins", value: 100 },
+  2: { type: "coins", value: 200 },
+  3: { type: "coins", value: 300 },
+  4: { type: "coins", value: 400 },
+  5: { type: "coins", value: 500 },
+
   6: {
     type: "role",
     value: settings.get("achievementRoles.advent2025"),
   },
+
+  7: { type: "coins", value: 700 },
+  8: { type: "coins", value: 800 },
+  9: { type: "coins", value: 900 },
+  10: { type: "coins", value: 1000 },
+  11: { type: "coins", value: 1100 },
+  12: { type: "coins", value: 1200 },
+  13: { type: "coins", value: 1300 },
+  14: { type: "coins", value: 1400 },
+  15: { type: "coins", value: 1500 },
+  16: { type: "coins", value: 1600 },
+  17: { type: "coins", value: 1700 },
+  18: { type: "coins", value: 1800 },
+  19: { type: "coins", value: 1900 },
+  20: { type: "coins", value: 2000 },
+  21: { type: "coins", value: 2100 },
+  22: { type: "coins", value: 2200 },
+  23: { type: "coins", value: 2300 },
+
   24: {
     type: "role",
     value: settings.get("achievementRoles.christmas2025"),
@@ -89,9 +115,8 @@ export default {
 
       const now = new Date();
       const currentDay = now.getDate();
-      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
 
-      // Türchennummer überprüfen
       if (
         !Number.isInteger(dayNumber) ||
         dayNumber < 1 ||
@@ -103,23 +128,22 @@ export default {
         });
       }
 
-      // Nur im Dezember verwendbar
-      if (currentMonth !== 11) {
+      if (now.getMonth() !== 11) {
         return interaction.reply({
-          content: "> `❌` » Der Adventskalender ist momentan nicht verfügbar!",
+          content:
+            "> `❌` » Der Adventskalender ist momentan nicht verfügbar!",
           flags: MessageFlags.Ephemeral,
         });
       }
 
-      // Zukünftige Tage verhindern
       if (dayNumber > currentDay) {
         return interaction.reply({
-          content: "> `❌` » Du kannst zukünftige Türchen nicht öffnen!",
+          content:
+            "> `❌` » Du kannst zukünftige Türchen nicht öffnen!",
           flags: MessageFlags.Ephemeral,
         });
       }
 
-      // Benutzerdaten laden oder erstellen
       let userData = await Advent.findOne({
         userId: interaction.user.id,
       });
@@ -127,25 +151,50 @@ export default {
       if (!userData) {
         userData = await Advent.create({
           userId: interaction.user.id,
+          year: currentYear,
           openedDays: [],
         });
       }
 
-      // Bereits geöffnet?
+      // Jahreswechsel berücksichtigen
+      if (userData.year !== currentYear) {
+        userData.year = currentYear;
+        userData.openedDays = [];
+      }
+
       if (userData.openedDays.includes(dayNumber)) {
         return interaction.reply({
           content:
-            `> \`❗\` » Du hast das Türchen vom ${dayNumber}. Dezember bereits geöffnet!`,
+            `> \`❗\` » Du hast das Türchen vom **${dayNumber}. Dezember** bereits geöffnet!`,
           flags: MessageFlags.Ephemeral,
         });
       }
 
-      let rewardMessage;
-
       const reward = rewards[dayNumber];
 
-      // Belohnung verarbeiten
-      switch (reward?.type) {
+      if (!reward) {
+        return interaction.reply({
+          content:
+            "> `❌` » Für dieses Türchen ist keine Belohnung hinterlegt!",
+          flags: MessageFlags.Ephemeral,
+        });
+      }
+
+      let rewardMessage = "";
+
+      switch (reward.type) {
+        case "coins": {
+          // Coins-Auszahlung muss hier an dein Server-Coins-Modell
+          // angeschlossen werden.
+          return interaction.reply({
+            content:
+              `> \`🎁\` **${dayNumber}. Dezember**\n\n` +
+              `> \`💰\` » Belohnung: **${reward.value} Server-Coins**\n\n` +
+              "> `⚠️` » Die Coins-Auszahlung ist noch nicht mit deinem Coins-System verbunden.",
+            flags: MessageFlags.Ephemeral,
+          });
+        }
+
         case "role": {
           if (!reward.value) {
             return interaction.reply({
@@ -169,7 +218,6 @@ export default {
 
           if (interaction.member.roles.cache.has(role.id)) {
             rewardMessage =
-              "> `🎄` **Frohe Weihnachten!** `🎁`\n\n" +
               `> \`ℹ️\` » Du besitzt die Rolle **${role.name}** bereits!`;
           } else {
             await interaction.member.roles.add(
@@ -178,7 +226,6 @@ export default {
             );
 
             rewardMessage =
-              "> `🎄` **Frohe Weihnachten!** `🎁`\n\n" +
               `> \`🎉\` » Du hast die Rolle **${role.name}** erhalten!`;
           }
 
@@ -189,27 +236,33 @@ export default {
           rewardMessage =
             reward.value ||
             "> `🎁` » Du hast deine Adventskalender-Belohnung erhalten!";
-
           break;
         }
 
         default: {
-          rewardMessage =
-            `> \`🎄\` » Du hast das ${dayNumber}. Türchen erfolgreich geöffnet!`;
+          return interaction.reply({
+            content:
+              "> `❌` » Der Belohnungstyp ist ungültig!",
+            flags: MessageFlags.Ephemeral,
+          });
         }
       }
 
-      // Erst nach erfolgreicher Belohnungsverarbeitung speichern
       userData.openedDays.push(dayNumber);
       await userData.save();
 
       return interaction.reply({
-        content: rewardMessage,
+        content:
+          `> \`🎄\` **Adventskalender – ${dayNumber}. Dezember**\n\n` +
+          rewardMessage,
         flags: MessageFlags.Ephemeral,
       });
 
     } catch (error) {
-      console.error("[ADVENT] Fehler beim Öffnen eines Türchens:", error);
+      console.error(
+        "[ADVENT] Fehler beim Öffnen eines Türchens:",
+        error
+      );
 
       if (!interaction.replied && !interaction.deferred) {
         return interaction.reply({
