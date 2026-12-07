@@ -21,7 +21,7 @@ export default [
   // Monday 00:00 – post the weekly changelog embed
   {
     name: "changelogWeekly",
-    cron: "11 19 * * 1",
+    cron: "00 00 * * 1",
 
     async execute(client) {
       const channel = client.channels.cache.get(settings.get("channels.changelog"));
