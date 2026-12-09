@@ -23,4 +23,6 @@ export const COMMANDS = Object.freeze({
   footballSeasonGenerate: "football:season:generate",
   footballSeasonReset: "football:season:reset",
   footballTablePost: "football:table:post",
+  footballLeagueSave: "football:league:save",
+  footballLeagueDelete: "football:league:delete",
 });

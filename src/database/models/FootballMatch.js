@@ -1,6 +1,7 @@
 import { defineModel, Types } from "../defineModel.js";
 
 export default defineModel("FootballMatch", {
+  league: { type: String, default: null },
   season: { type: Number, required: true, index: true },
   matchday: { type: Number, required: true },
   home: { type: Types.ObjectId, ref: "FootballTeam", required: true },
@@ -29,5 +30,5 @@ export default defineModel("FootballMatch", {
   finishedAt: { type: Date, default: null },
 }, {
   collection: "football_matches",
-  indexes: [[{ season: 1, matchday: 1 }]],
+  indexes: [[{ season: 1, matchday: 1 }], [{ league: 1, season: 1, matchday: 1 }]],
 });

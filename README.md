@@ -77,8 +77,10 @@ Ohne `REDIS_URL` läuft der Bot normal weiter, nur ohne Dashboard.
 ### Fußball-Liga einrichten
 
 1. Im Dashboard unter **Fußball-Liga → Teams** auf „Standard-Liga laden“ klicken.
-2. Unter **Einstellungen** Live-Kanal und Tabellen-Kanal setzen und „Liga aktiv“ einschalten.
+2. Unter **Einstellungen** Live-Kanal und Tabellen-Kanal der Liga setzen und „Ligen aktiv“ einschalten.
 3. In der **Übersicht** „Spielplan erstellen“ klicken.
+
+Weitere Ligen legst du oben auf der Seite mit „+ Liga“ an. Jede Liga hat eigene Teams, Saison, Spieltage und Kanäle; Spieldauer, Torrate und Tipp-Regeln gelten für alle. Die bisherige Einzel-Liga wird beim ersten Start automatisch zur Liga `pro`.
 
 `node scripts/football-sim.js` simuliert offline eine komplette Saison, zum Prüfen der Balance.
 

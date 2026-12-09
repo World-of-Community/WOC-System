@@ -1,6 +1,7 @@
 import { defineModel } from "../defineModel.js";
 
 export default defineModel("FootballTeam", {
+  league: { type: String, default: null, index: true },
   name: { type: String, required: true, trim: true },
   short: { type: String, required: true, trim: true, uppercase: true },
   nickname: { type: String, default: "" },

@@ -1,6 +1,6 @@
 import { defineModel } from "../defineModel.js";
 
-// One document ("main") with the running season and the Discord messages the bot keeps editing.
+// Legacy single-league state ("main"). Only read once to migrate into FootballLeague "pro".
 export default defineModel("FootballState", {
   _id: { type: String, default: "main" },
   season: { type: Number, default: 0 },

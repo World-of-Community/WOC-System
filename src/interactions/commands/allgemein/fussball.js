@@ -3,13 +3,15 @@ import { DateTime } from "luxon";
 import FootballTeam from "#models/FootballTeam.js";
 import FootballMatch from "#models/FootballMatch.js";
 import FootballBet from "#models/FootballBet.js";
+import FootballLeague from "#models/FootballLeague.js";
 import { UserError } from "#core/errors.js";
-import { settings } from "#core/settings.js";
-import { PICKS, currentTable, getState, matchdayEmbed, placeBet, tableEmbed, topScorers } from "#systems/football.js";
+import { PICKS, currentTable, ensureLeagues, getLeague, matchdayEmbed, placeBet, tableEmbed, topScorers } from "#systems/football.js";
 
 const ZONE = "Europe/Berlin";
 const STATUS = { open: "⏳", won: "✅", lost: "❌" };
 const POSITION_ORDER = [["TW", "Tor"], ["AB", "Abwehr"], ["MF", "Mittelfeld"], ["ST", "Sturm"]];
+
+const LEAGUE_OPTION = { type: 3, name: "liga", description: "Liga (ohne Angabe: die erste)", required: false, autocomplete: true };
 
 const kickoff = (date) => DateTime.fromJSDate(date, { zone: ZONE }).setLocale("de").toFormat("ccc, dd.MM. HH:mm");
 
@@ -18,33 +20,33 @@ async function teamMap() {
   return new Map(teams.map((t) => [String(t._id), t]));
 }
 
-async function showMatchday(interaction, number) {
-  const state = await getState();
+async function showMatchday(interaction, league, number) {
+  const filter = { league: league._id, season: league.season };
   let matchday = number;
   if (!matchday) {
-    const next = await FootballMatch.findOne({ season: state.season, status: { $ne: "finished" } }).sort({ kickoff: 1 }).lean();
-    const last = await FootballMatch.findOne({ season: state.season }).sort({ matchday: -1 }).lean();
+    const next = await FootballMatch.findOne({ ...filter, status: { $ne: "finished" } }).sort({ kickoff: 1 }).lean();
+    const last = await FootballMatch.findOne(filter).sort({ matchday: -1 }).lean();
     matchday = next?.matchday ?? last?.matchday;
   }
-  const matches = matchday ? await FootballMatch.find({ season: state.season, matchday }).sort({ kickoff: 1 }).lean() : [];
+  const matches = matchday ? await FootballMatch.find({ ...filter, matchday }).sort({ kickoff: 1 }).lean() : [];
   if (!matches.length) {throw new UserError("> `❌` » Dieser Spieltag existiert nicht.");}
 
-  const title = `\`📅\` ${settings.get("football.leagueName")} – ${matchday}. Spieltag · ${kickoff(matches[0].kickoff)}`;
+  const title = `\`📅\` ${league.name} – ${matchday}. Spieltag · ${kickoff(matches[0].kickoff)}`;
   await interaction.reply({ embeds: [matchdayEmbed(matches, await teamMap(), title)] });
 }
 
 async function showClub(interaction, teamId) {
   const team = await FootballTeam.findById(teamId).lean().catch(() => null);
   if (!team) {throw new UserError("> `❌` » Team nicht gefunden.");}
-  const row = (await currentTable()).find((r) => r.id === String(team._id));
-  const state = await getState();
-  const next = await FootballMatch.findOne({ season: state.season, status: "scheduled", $or: [{ home: team._id }, { away: team._id }] }).sort({ kickoff: 1 }).lean();
+  const league = await getLeague(team.league).catch(() => null);
+  const row = league ? (await currentTable(league)).find((r) => r.id === String(team._id)) : null;
+  const next = league && await FootballMatch.findOne({ league: league._id, season: league.season, status: "scheduled", $or: [{ home: team._id }, { away: team._id }] }).sort({ kickoff: 1 }).lean();
   const teams = await teamMap();
 
   const embed = new EmbedBuilder()
     .setTitle(`${team.emoji} ${team.name}${team.nickname ? ` – ${team.nickname}` : ""}`)
     .setDescription([
-      `> \`🏟️\` ${team.stadium || "Kein Stadion"} · Stärke **${team.strength}**`,
+      `> \`🏟️\` ${team.stadium || "Kein Stadion"} · Stärke **${team.strength}**${league ? ` · ${league.emoji} ${league.name}` : ""}`,
       ...POSITION_ORDER.map(([position, title]) => {
         const names = team.players.filter((p) => p.position === position).map((p) => `\`${p.number}\` ${p.name}`).join(", ");
         return names ? `> **${title}:** ${names}` : null;
@@ -65,15 +67,14 @@ async function showClub(interaction, teamId) {
   await interaction.reply({ embeds: [embed] });
 }
 
-async function showScorers(interaction) {
-  const state = await getState();
-  const matches = await FootballMatch.find({ season: state.season, status: { $ne: "scheduled" } }, { home: 1, away: 1, events: 1 }).lean();
+async function showScorers(interaction, league) {
+  const matches = await FootballMatch.find({ league: league._id, season: league.season, status: { $ne: "scheduled" } }, { home: 1, away: 1, events: 1 }).lean();
   const scorers = topScorers(matches, 15);
   if (!scorers.length) {throw new UserError("> `❌` » Diese Saison ist noch kein Tor gefallen.");}
   const teams = await teamMap();
   const lines = scorers.map((s, i) => `\`${String(i + 1).padStart(2)}\` **${s.player}** · ${teams.get(s.team)?.emoji ?? ""} ${teams.get(s.team)?.short ?? "?"} · **${s.goals}** ${s.goals === 1 ? "Tor" : "Tore"}`);
   await interaction.reply({
-    embeds: [new EmbedBuilder().setTitle(`\`👟\` ${settings.get("football.leagueName")} – Torjäger`).setDescription(lines.join("\n")).setColor("Orange")],
+    embeds: [new EmbedBuilder().setTitle(`\`👟\` ${league.name} – Torjäger`).setDescription(lines.join("\n")).setColor("Orange")],
   });
 }
 
@@ -101,13 +102,13 @@ export default {
   description: "» Die Fußball-Liga: Tabelle, Spieltage, Clubs und Tipps. ⚽",
   type: 1,
   options: [
-    { type: 1, name: "tabelle", description: "Zeigt die aktuelle Tabelle" },
-    { type: 1, name: "torjaeger", description: "Zeigt die besten Torschützen der Saison" },
+    { type: 1, name: "tabelle", description: "Zeigt die aktuelle Tabelle", options: [LEAGUE_OPTION] },
+    { type: 1, name: "torjaeger", description: "Zeigt die besten Torschützen der Saison", options: [LEAGUE_OPTION] },
     {
       type: 1,
       name: "spieltag",
       description: "Zeigt einen Spieltag (ohne Nummer: den nächsten)",
-      options: [{ type: 4, name: "nummer", description: "Spieltag", required: false, min_value: 1 }],
+      options: [{ type: 4, name: "nummer", description: "Spieltag", required: false, min_value: 1 }, LEAGUE_OPTION],
     },
     {
       type: 1,
@@ -137,12 +138,14 @@ export default {
   async run(client, interaction) {
     const sub = interaction.options.getSubcommand();
 
+    const league = ["tabelle", "spieltag", "torjaeger"].includes(sub) ? await getLeague(interaction.options.getString("liga")) : null;
+
     if (sub === "tabelle") {
-      await interaction.reply({ embeds: [tableEmbed(await currentTable())] });
+      await interaction.reply({ embeds: [tableEmbed(league, await currentTable(league))] });
       return;
     }
     if (sub === "spieltag") {
-      await showMatchday(interaction, interaction.options.getInteger("nummer"));
+      await showMatchday(interaction, league, interaction.options.getInteger("nummer"));
       return;
     }
     if (sub === "club") {
@@ -150,7 +153,7 @@ export default {
       return;
     }
     if (sub === "torjaeger") {
-      await showScorers(interaction);
+      await showScorers(interaction, league);
       return;
     }
     if (sub === "tipps") {
@@ -173,8 +176,17 @@ export default {
   async autocomplete(interaction) {
     const focused = interaction.options.getFocused(true);
     const query = String(focused.value).toLowerCase();
-    const teams = await teamMap();
+    if (focused.name === "liga") {
+      await ensureLeagues();
+      const leagues = await FootballLeague.find().sort({ order: 1, createdAt: 1 }).lean();
+      await interaction.respond(leagues
+        .filter((l) => l.name.toLowerCase().includes(query))
+        .slice(0, 25)
+        .map((l) => ({ name: `${l.emoji} ${l.name}`.slice(0, 100), value: l._id })));
+      return;
+    }
 
+    const teams = await teamMap();
     if (focused.name === "team") {
       const choices = [...teams.values()]
         .filter((t) => t.name.toLowerCase().includes(query) || t.short.toLowerCase().includes(query))
@@ -184,13 +196,24 @@ export default {
       return;
     }
 
-    const state = await getState();
-    const matches = await FootballMatch.find({ season: state.season, status: "scheduled", kickoff: { $gt: new Date() } }).sort({ kickoff: 1 }).limit(50).lean();
+    await ensureLeagues();
+    const leagues = await FootballLeague.find({ active: true }).lean();
+    if (!leagues.length) {
+      await interaction.respond([]);
+      return;
+    }
+    const byLeague = new Map(leagues.map((l) => [l._id, l]));
+    const matches = await FootballMatch.find({
+      $or: leagues.map((l) => ({ league: l._id, season: l.season })),
+      status: "scheduled",
+      kickoff: { $gt: new Date() },
+    }).sort({ kickoff: 1 }).limit(75).lean();
     const choices = matches
       .map((m) => {
         const home = teams.get(String(m.home));
         const away = teams.get(String(m.away));
-        return { name: `${home?.name ?? "?"} – ${away?.name ?? "?"} · ${kickoff(m.kickoff)}`.slice(0, 100), value: String(m._id) };
+        const prefix = leagues.length > 1 ? `${byLeague.get(m.league)?.emoji ?? ""} ` : "";
+        return { name: `${prefix}${home?.name ?? "?"} – ${away?.name ?? "?"} · ${kickoff(m.kickoff)}`.slice(0, 100), value: String(m._id) };
       })
       .filter((c) => c.name.toLowerCase().includes(query))
       .slice(0, 25);
