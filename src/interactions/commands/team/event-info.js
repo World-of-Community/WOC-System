@@ -24,7 +24,7 @@ export default {
           type: 3,
           name: "nachricht",
           description: "Die Nachricht (\n für neue Zeile)",
-          required: true,
+          required: false,
         },
         {
           name: "bild",
