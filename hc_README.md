@@ -1,35 +1,45 @@
-## Authored by others
+## Who built this bot
 
-The "What I did here" section below was written by Alexander Zollner ([@nichtnichtjemand](https://github.com/nichtnichtjemand)) and does not show the full picture, so here is who actually did what, as anyone can check in the commit history.
+The "What I did here" section further down was written by Alexander Zollner and only covers his part.
+This is what everyone contributed, as anyone can check in the [commit history](https://github.com/World-of-Community/WOC-System/commits/main).
 
-### What I did ([vxnsin](https://github.com/vxnsin))
-- Complete rework of the bot (Oct 2026): new `src/` structure with loaders, central error handling and a stable MongoDB connection. This is why the bot starts without errors.
-- Settings system: all role, channel and thread IDs moved out of the code into the database, and all models rebuilt
+### [Red3405](https://github.com/Red3405)
+Original developer, about 3,470 commits since December 2023.
+- Built most of the bot's systems: coins and shop, partner system, ban list and unban system, team info and team meetings, online time, invites, advent calendar, advertising, profiles
+- First versions of the Twitch, YouTube and streaming systems, leaderboards and the creator code system
+- Permissions, help command and ongoing fixes over three years
+
+### [vxnsin](https://github.com/vxnsin)
+About 600 commits since 2024.
+- Complete rework of the bot (Oct 2026): new `src/` structure with loaders, central error handling and a stable MongoDB connection
+- Settings system: all role, channel and thread IDs moved out of the code into the database, all models rebuilt
 - One consistent structure for every command, button and modal; leaderboard system rewritten
-- Partner application bug fixed (wrong modal ID), deprecated `ephemeral`/`fetchReply` replaced with `MessageFlags`, dependencies updated
-- Web dashboard (own repo): settings, emoji quiz, commands, season pass, creator codes and football league in the browser, connected to the bot via Redis
-- Football league (Dec 2026): simulated league with 18 clubs and squads, live conference, table, top scorers and coin betting
-- Emoji quiz with a riddle pool, hints and coin rewards; flag quiz with all countries, German names and coin rewards
-- Twitch live announcements for multiple streamers with role ping; quieter streamer role system
-- Giveaways no longer reset leaderboard stats
-- Daily stats (joins, leaves, messages, voice), database backup script, auto-update deploy loop
-- Earlier (2024): level system, ban database with automatic checks, invite tracker, birthday system, suggestion system, partner system, remind me, player search, auto-delete, command categories, giveaway bot integration
+- Partner application bug fixed, deprecated `ephemeral`/`fetchReply` replaced with `MessageFlags`, dependencies updated
+- Web dashboard (own repo) connected to the bot via Redis
+- Football league: simulated league with 18 clubs, live conference, table, top scorers and coin betting
+- Emoji quiz and flag quiz with coin rewards, Twitch live announcements for multiple streamers, daily stats, backup script, auto-update deploy loop
+- 2024: level system, ban database, invite tracker, birthday system, suggestion system, partner system, remind me, player search, auto-delete, command categories
 
-### What Alexander Zollner actually did
-- Season pass XP and stage system with premium, gifting, level-up notifications and leaderboard entry (built on the existing `/season-pass` command)
+### [BlackWither17](https://github.com/BlackWither17) (Jonas)
+About 80 commits since 2025.
+- Moved the bot from CommonJS to ESM and wrote the new command handler
+- ESLint setup with a CI check, Dependabot, depcheck fixes
+- YouTube notifications for new videos, automatically updated Twitch status embed
+- Timestamps in the logger, `/birthday set` for admins, fixes for discord.js and mongoose deprecations
+
+### [Alexander Zollner](https://github.com/nichtnichtjemand)
+74 commits in Oct and Nov 2026.
+- Season pass XP and stage system with premium, gifting, level-up notifications and leaderboard entry
 - Grammar and spelling fixes across 19 files
-- Follow-up dependency and audit fixes (on top of the update from 14 Oct)
-- U18 role removal on the 18th birthday
-- ID check for partner application buttons (the original bug was already fixed on 14 Oct)
-- Secret scanning workflow, leaderboard winner announcements, weekly message, season event fixes
-- Import path fixes in the creator code system
+- Dependency and audit fixes, secret scanning workflow
+- Leaderboard winner announcements, weekly message, season event fixes
+- U18 role removal on the 18th birthday, ID check for partner application buttons, import path fixes
 
-### Who built this bot
-- **Red3405**: original developer, about 3,470 commits since 2023
-- **vxnsin** ([@vxnsin](https://github.com/vxnsin)): about 600 commits, the 2026 rework, dashboard and football league
-- **BlackWither17 / Jonas** ([@BlackWither17](https://github.com/BlackWither17)): about 80 commits, including the new command handler
-- **Alexander Zollner** ([@nichtnichtjemand](https://github.com/nichtnichtjemand)): 74 commits, season pass stages
-- Smaller contributions: SMG4 / SonicTheHedgehog-git, hypergamer7391, Kilian Bogus, Noah, Nas-Kev and others
+### Further contributors
+- [hypergamer7391](https://github.com/hypergamer7391): partner system improvements, leaderboard fixes, AFK fixes, giveaway timer fix
+- Kilian Bogus: command blocking, reward system and profile refactor
+- SMG4 / SonicTheHedgehog-git: leaderboard, birthday and message update fixes
+- Noah, Serial Designation N, Nas-Kev, MaxderRedstoner123 and others: smaller fixes and cleanups
 
 ---
 
