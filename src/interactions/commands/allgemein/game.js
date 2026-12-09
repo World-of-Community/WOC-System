@@ -1,63 +1,38 @@
 import { MessageFlags } from "discord.js";
 import { settings } from "#core/settings.js";
+
+const GAMES = [
+  ["KnockbackFFA", "gameRoles.knockbackFfa"],
+  ["RageMode", "gameRoles.rageMode"],
+  ["Jump n Run", "gameRoles.jumpNRun"],
+  ["Roblox", "gameRoles.roblox"],
+  ["Rocket League", "gameRoles.rocketLeague"],
+  ["Grand Theft Auto V", "gameRoles.gta5"],
+  ["Minecraft", "gameRoles.minecraft"],
+  ["FIFA", "gameRoles.fifa"],
+  ["League of Legends", "gameRoles.lol"],
+  ["Valorant", "gameRoles.valorant"],
+  ["Fortnite", "gameRoles.fortnite"],
+];
+
 export default {
   name: "game",
   description: "» Finde deinen Spielpartner mit einer bestimmten Rolle. 🎮",
   type: 1,
-  options: [
-    {
-      type: 3,
-      choices: [
-        {
-          name: "KnockbackFFA",
-          value: settings.get("gameRoles.knockbackFfa"),
-        },
-        {
-          name: "RageMode",
-          value: settings.get("gameRoles.rageMode"),
-        },
-        {
-          name: "Jump n Run",
-          value: settings.get("gameRoles.jumpNRun"),
-        },
-        {
-          name: "Roblox",
-          value: settings.get("gameRoles.roblox"),
-        },
-        {
-          name: "Rocket League",
-          value: settings.get("gameRoles.rocketLeague"),
-        },
-        {
-          name: "Grand Theft Auto V",
-          value: settings.get("gameRoles.gta5"),
-        },
-        {
-          name: "Minecraft",
-          value: settings.get("gameRoles.minecraft"),
-        },
-        {
-          name: "FIFA",
-          value: settings.get("gameRoles.fifa"),
-        },
-        {
-          name: "League of Legends",
-          value: settings.get("gameRoles.lol"),
-        },
-        {
-          name: "Valorant",
-          value: settings.get("gameRoles.valorant"),
-        },
-        {
-          name: "Fortnite",
-          value: settings.get("gameRoles.fortnite"),
-        },
-      ],
-      name: "rolle",
-      description: "Wähle die Rolle aus, die du suchst",
-      required: true,
-    },
-  ],
+  // getter: read at registration so dashboard changes apply, games without a role are left out
+  get options() {
+    return [
+      {
+        type: 3,
+        name: "rolle",
+        description: "Wähle die Rolle aus, die du suchst",
+        required: true,
+        choices: GAMES
+          .map(([name, key]) => ({ name, value: settings.get(key) }))
+          .filter((choice) => typeof choice.value === "string" && choice.value.length > 0),
+      },
+    ];
+  },
 
   async run(client, interaction) {
     const rolleId = interaction.options.getString("rolle");
