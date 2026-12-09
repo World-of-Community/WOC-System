@@ -45,6 +45,7 @@ function buildSnapshot(client) {
 }
 
 async function publishSnapshot(client) {
+  if (pub?.status !== "ready") {return;}
   try {
     await pub.set(KEYS.snapshot, JSON.stringify(buildSnapshot(client)), "EX", SNAPSHOT_TTL);
   } catch (error) {
@@ -147,7 +148,8 @@ export async function startDashboardBridge(client) {
   }
 
   pub = new Redis(env.redis.url, { maxRetriesPerRequest: 3 });
-  sub = new Redis(env.redis.url);
+  // null: the subscribe waits for a connection instead of giving up, ioredis resubscribes after reconnects
+  sub = new Redis(env.redis.url, { maxRetriesPerRequest: null });
   // ioredis retries on its own; one warning per minute is enough
   let lastWarn = 0;
   pub.on("error", (error) => {
@@ -157,17 +159,22 @@ export async function startDashboardBridge(client) {
   });
   sub.on("error", () => {});
 
-  await sub.subscribe(KEYS.commandChannel);
   sub.on("message", (_channel, raw) => { handleMessage(client, raw); });
+  sub.subscribe(KEYS.commandChannel).catch((error) => log.warn("Subscribe failed:", error.message));
 
-  // the dashboard builds its settings page from this, so it never needs the bot's code
-  await pub.set(KEYS.schema, JSON.stringify(SETTINGS_SCHEMA));
+  // runs on every (re)connect, so a Redis restart doesn't leave the dashboard without data
+  let connectedOnce = false;
+  pub.on("ready", async () => {
+    // the dashboard builds its settings page from this, so it never needs the bot's code
+    await pub.set(KEYS.schema, JSON.stringify(SETTINGS_SCHEMA)).catch(() => {});
+    await publishSnapshot(client);
+    log.success(connectedOnce ? "Bridge reconnected" : "Bridge connected");
+    connectedOnce = true;
+  });
 
   client.on(Events.ClientReady, () => publishSnapshot(client));
-  await publishSnapshot(client);
   timer = setInterval(() => publishSnapshot(client), SNAPSHOT_INTERVAL);
   timer.unref();
-  log.success("Bridge connected");
 }
 
 export async function stopDashboardBridge() {
