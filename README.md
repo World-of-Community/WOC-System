@@ -291,8 +291,9 @@ Die Datenbank wird auch von anderen Bots genutzt: Collections nie löschen, ohne
 
 ## Autoren
 
-- **Red3405**: ursprünglicher Entwickler
+- **[Red3405](https://github.com/Red3405)**: ursprünglicher Entwickler
 - **[vxnsin](https://github.com/vxnsin)**: Rework 2026 (Struktur, Settings-System, Leaderboards), Dashboard, Fußball-Liga und viele Systeme seit 2024
-- **BlackWither17 / Jonas**: neuer Command-Handler und weitere Arbeit
-- **Alexander Zollner**: Season-Pass-Stufen, Textkorrekturen
+- **[BlackWither17](https://github.com/BlackWither17)** (Jonas): neuer Command-Handler und weitere Arbeit
+- **[Alexander Zollner](https://github.com/nichtnichtjemand)**: Season-Pass-Stufen, Textkorrekturen
+- **[hypergamer7391](https://github.com/hypergamer7391)**: kleinere Beiträge
 - und alle weiteren aus der [Commit-Historie](https://github.com/World-of-Community/WOC-System/commits/main)
