@@ -45,6 +45,12 @@ und führt Befehle des Dashboards aus (Einstellung setzen, Commands neu registri
 Die Bot-Seite steht in `src/core/dashboardBridge.js`, das Protokoll in `src/config/dashboardProtocol.js` (Kopie im Dashboard-Repo, beide synchron halten).
 Die Insights stammen aus `daily_stats`, geschrieben von `src/events/stats/dailyStats.js`.
 
+## Fußball-Liga
+
+Simulierte Liga mit erfundenen Clubs (`src/systems/football.js`, Teams in `src/systems/footballSeed.js`). Spiele laufen in Echtzeit als Live-Konferenz im Live-Kanal, die Tabelle wird nach jedem Spiel aktualisiert, Tipps gehen mit Coins über `/fussball tippen`.
+Teams, Spielplan und alle Einstellungen (`football.*`) werden im Dashboard unter „Fußball-Liga“ verwaltet. Start: Standard-Liga laden, `football.enabled` an, Spielplan erstellen.
+`node scripts/football-sim.js` simuliert offline eine ganze Saison.
+
 ## Struktur
 
 ```

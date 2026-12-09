@@ -6,6 +6,7 @@ import { loadSettings, setSetting, resetSetting } from "./settings.js";
 import { SETTINGS_SCHEMA } from "#config/settings.schema.js";
 import { KEYS, COMMANDS, SNAPSHOT_INTERVAL, SNAPSHOT_TTL } from "#config/dashboardProtocol.js";
 import { reviewSuggestion, syncReviewMessage } from "#systems/emojiQuiz.js";
+import { deleteTeam, generateSeason, postTable, resetSeason, saveTeam, seedTeams } from "#systems/football.js";
 import registerCommands from "../loaders/registerCommands.js";
 
 const log = logger.child("Dashboard");
@@ -86,6 +87,32 @@ const HANDLERS = {
     const suggestion = await reviewSuggestion(client, suggestionId, Boolean(accept), reviewerId);
     await syncReviewMessage(client, suggestion, Boolean(accept), reviewerName);
     return { ok: true, status: suggestion.status };
+  },
+
+  async [COMMANDS.footballTeamSave](_client, { team }) {
+    return { ok: true, team: await saveTeam(team ?? {}) };
+  },
+
+  async [COMMANDS.footballTeamDelete](_client, { id }) {
+    await deleteTeam(id);
+    return { ok: true };
+  },
+
+  async [COMMANDS.footballTeamsSeed]() {
+    return { ok: true, added: await seedTeams() };
+  },
+
+  async [COMMANDS.footballSeasonGenerate](_client, { start }) {
+    return { ok: true, ...(await generateSeason({ start })) };
+  },
+
+  async [COMMANDS.footballSeasonReset]() {
+    return { ok: true, ...(await resetSeason()) };
+  },
+
+  async [COMMANDS.footballTablePost](client) {
+    await postTable(client);
+    return { ok: true };
   },
 };
 

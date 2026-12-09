@@ -364,6 +364,25 @@ export const SETTINGS_SCHEMA = {
     },
   },
 
+  football: {
+    label: "Fußball-Liga",
+    keys: {
+      enabled: boolean(false, "Liga aktiv (Spiele laufen automatisch)"),
+      leagueName: string("Pro League", "Name der Liga"),
+      liveChannel: channel(null, "Kanal für Live-Konferenz und Ergebnisse"),
+      tableChannel: channel(null, "Kanal für die Tabelle (wird automatisch aktualisiert)"),
+      pingRole: role(null, "Rolle, die vor jedem Spieltag gepingt wird (leer = kein Ping)"),
+      matchdayWeekdays: stringList(["Samstag"], "Wochentage, an denen Spieltage stattfinden"),
+      kickoffTimes: stringList(["20:00"], "Anstoßzeiten (HH:MM, Europe/Berlin)"),
+      matchDuration: number(30, "Echtzeit-Minuten für 90 Spielminuten"),
+      doubleRound: boolean(true, "Hin- und Rückrunde"),
+      goalRate: number(2.8, "Durchschnittliche Tore pro Spiel"),
+      announceMinutes: number(30, "Minuten vor Anpfiff, in denen der Spieltag angekündigt wird"),
+      betting: boolean(true, "Tipps mit Coins erlaubt"),
+      betMin: number(10, "Mindesteinsatz"),
+      betMax: number(1000, "Höchsteinsatz"),
+    },
+  },
   system: {
     label: "System",
     keys: {

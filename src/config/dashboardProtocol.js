@@ -17,4 +17,10 @@ export const COMMANDS = Object.freeze({
   commandsSync: "commands:sync",
   emojiQuizReview: "emojiquiz:review",
   usersResolve: "users:resolve",
+  footballTeamSave: "football:team:save",
+  footballTeamDelete: "football:team:delete",
+  footballTeamsSeed: "football:teams:seed",
+  footballSeasonGenerate: "football:season:generate",
+  footballSeasonReset: "football:season:reset",
+  footballTablePost: "football:table:post",
 });
