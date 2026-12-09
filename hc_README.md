@@ -1,8 +1,8 @@
-## Authored by [vxnsin](https://github.com/vxnsin)
+## Authored by others
 
 The "What I did here" section below was written by Alexander Zollner ([@nichtnichtjemand](https://github.com/nichtnichtjemand)) and does not show the full picture, so here is who actually did what, as anyone can check in the commit history.
 
-### What I did
+### What I did ([vxnsin](https://github.com/vxnsin))
 - Complete rework of the bot (Oct 2026): new `src/` structure with loaders, central error handling and a stable MongoDB connection. This is why the bot starts without errors.
 - Settings system: all role, channel and thread IDs moved out of the code into the database, and all models rebuilt
 - One consistent structure for every command, button and modal; leaderboard system rewritten
