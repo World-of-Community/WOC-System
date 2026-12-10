@@ -19,20 +19,17 @@ export default {
         const SDES = await interaction.guild.roles.cache.get(settings.get("achievementRoles.since2021"));
         const roleCountSDES = SDES.members.size;
 
-        const christmas2021 = await interaction.guild.roles.cache.get(settings.get("achievementRoles.christmas2021"));
-        const roleCountC2021 = christmas2021.members.size;
+        const christmas = await interaction.guild.roles.cache.get(settings.get("achievementRoles.christmas"));
+        const roleCountC = christmas.members.size;
 
-        const advent2024 = await interaction.guild.roles.cache.get(settings.get("achievementRoles.advent2024"));
-        const roleCountadvent2024 = advent2024.members.size;
-
-        const christmas2025 = await interaction.guild.roles.cache.get(settings.get("achievementRoles.christmas2025"));
-        const roleCountC2025 = christmas2025.members.size;
-
-        const advent2025 = await interaction.guild.roles.cache.get(settings.get("achievementRoles.advent2025"));
-        const roleCountadvent2025 = advent2025.members.size;
+        const advent = await interaction.guild.roles.cache.get(settings.get("achievementRoles.advent"));
+        const roleCountadvent = advent.members.size;
 
         const lucky = await interaction.guild.roles.cache.get(settings.get("achievementRoles.lucky"));
         const roleCountlucky = lucky.members.size;
+
+        const silvester = await interaction.guild.roles.cache.get(settings.get("achievementRoles.silvester"));
+        const roleCountsilvester = silvester.members.size;
 
         const serverEST = await interaction.guild.roles.cache.get(settings.get("achievementRoles.opening2021"));
         const roleCountSEST = serverEST.members.size;
@@ -49,16 +46,14 @@ export default {
             "<:Pfeil:1119709908540076124> Nimm an **20 Server-Umfragen** teil.\n\n" +
             `\`💚\` 𑁉 <@&${settings.get("achievementRoles.since2021")}> (\`${roleCountSDES}👥\`)\n` +
             "<:Pfeil:1119709908540076124> **Seit 2021** auf World Of Community\n\n" +
-            `\`🎄\` 𑁉 <@&${settings.get("achievementRoles.christmas2021")}> (\`${roleCountC2021}👥\`)\n` +
-            "<:Pfeil:1119709908540076124> Exklusiv an **Weihnachten 2021** erhalten\n\n" +
-            `\`📆\` 𑁉 <@&${settings.get("achievementRoles.advent2024")}> (\`${roleCountadvent2024}👥\`)\n` +
-            "<:Pfeil:1119709908540076124> Beim **Adventskalender 2024** erhalten\n\n" +
-            `\`🎄\` 𑁉 <@&${settings.get("achievementRoles.christmas2025")}> (\`${roleCountC2025}👥\`)\n` +
-            "<:Pfeil:1119709908540076124> Exklusiv an **Weihnachten 2025** erhalten\n\n" +
-            `\`📆\` 𑁉 <@&${settings.get("achievementRoles.advent2025")}> (\`${roleCountadvent2025}👥\`)\n` +
-            "<:Pfeil:1119709908540076124> Beim **Adventskalender 2025** erhalten\n\n" +
+            `\`🎄\` 𑁉 <@&${settings.get("achievementRoles.christmas")}> (\`${roleCountC}👥\`)\n` +
+            "<:Pfeil:1119709908540076124> Exklusiv an **Weihnachten** erhalten\n\n" +
+            `\`📆\` 𑁉 <@&${settings.get("achievementRoles.advent")}> (\`${roleCountadvent}👥\`)\n` +
+            "<:Pfeil:1119709908540076124> Beim **Adventskalender** erhalten\n\n" +
             `\`☘️\` 𑁉 <@&${settings.get("achievementRoles.lucky")}> (\`${roleCountlucky}👥\`)\n` +
             "<:Pfeil:1119709908540076124> **Gewinne** bei einem Event auf WOC.\n\n" +
+            `\`🎆\` 𑁉 <@&${settings.get("achievementRoles.silvester")}> (\`${roleCountsilvester}👥\`)\n` +
+            "<:Pfeil:1119709908540076124> Exklusiv an **Silvester** erhalten\n\n" +
             `\`🔓\` 𑁉 <@&${settings.get("achievementRoles.opening2021")}> (\`${roleCountSEST}👥\`)\n` +
             "<:Pfeil:1119709908540076124> War bei der **Server-Eröffnung 2021** dabei.",
           )
