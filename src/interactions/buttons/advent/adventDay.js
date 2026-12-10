@@ -77,7 +77,7 @@ const rewards = {
 
   6: {
     type: "role",
-    value: settings.get("achievementRoles.advent2025"),
+    value: settings.get("achievementRoles.advent"),
   },
 
   7: { type: "coins", value: 700 },
@@ -100,7 +100,7 @@ const rewards = {
 
   24: {
     type: "role",
-    value: settings.get("achievementRoles.christmas2025"),
+    value: settings.get("achievementRoles.christmas"),
   },
 };
 
