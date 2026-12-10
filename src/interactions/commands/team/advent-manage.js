@@ -137,7 +137,7 @@ const rewards = {
   3: { type: "coins", value: 300 },
   4: { type: "coins", value: 400 },
   5: { type: "coins", value: 500 },
-  6: { type: "role", value: settings.get("achievementRoles.advent2025") },
+  6: { type: "role", value: settings.get("achievementRoles.advent") },
   7: { type: "coins", value: 700 },
   8: { type: "coins", value: 800 },
   9: { type: "coins", value: 900 },
@@ -155,7 +155,7 @@ const rewards = {
   21: { type: "coins", value: 2100 },
   22: { type: "coins", value: 2200 },
   23: { type: "coins", value: 2300 },
-  24: { type: "role", value: settings.get("achievementRoles.christmas2025") },
+  24: { type: "role", value: settings.get("achievementRoles.christmas") },
 };
 
 // Belohnung lesbar machen
