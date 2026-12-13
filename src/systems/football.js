@@ -175,6 +175,16 @@ export function slugify(name) {
 // Before leagues existed there was one league configured in settings + FootballState "main".
 // That becomes league "pro"; teams and matches without a league are moved into it.
 async function migrate() {
+  await migrateSingleLeague();
+  // teams saved by an older dashboard came without a league
+  const first = await FootballLeague.findOne().sort({ order: 1, createdAt: 1 }).lean();
+  if (first) {
+    const moved = await FootballTeam.updateMany({ league: { $in: [null, ""] } }, { $set: { league: first._id } });
+    if (moved.modifiedCount) {log.info(`${moved.modifiedCount} team(s) without a league moved into ${first.name}`);}
+  }
+}
+
+async function migrateSingleLeague() {
   if (await FootballLeague.exists({})) {return;}
   const [legacy, state] = await Promise.all([Settings.findById("football").lean(), FootballState.findById("main").lean()]);
   await FootballLeague.create({
@@ -323,7 +333,7 @@ const playsOpenMatches = (teamId, league) =>
 
 export async function saveTeam(input) {
   const data = cleanTeam(input);
-  await getLeague(data.league);
+  data.league = (await getLeague(data.league))._id;
   const clash = await FootballTeam.findOne({ name: data.name, ...(input.id ? { _id: { $ne: input.id } } : {}) }).lean();
   if (clash) {throw new UserError(`Es gibt bereits ein Team „${data.name}“.`);}
   if (input.id) {
