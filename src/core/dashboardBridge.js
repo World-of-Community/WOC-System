@@ -6,7 +6,9 @@ import { loadSettings, setSetting, resetSetting } from "./settings.js";
 import { SETTINGS_SCHEMA } from "#config/settings.schema.js";
 import { KEYS, COMMANDS, SNAPSHOT_INTERVAL, SNAPSHOT_TTL } from "#config/dashboardProtocol.js";
 import { reviewSuggestion, syncReviewMessage } from "#systems/emojiQuiz.js";
-import { deleteLeague, deleteTeam, generateSeason, postTable, resetSeason, saveLeague, saveTeam, seedTeams } from "#systems/football.js";
+import { deleteLeague, deleteTeam, generateSeason, placeBet, postTable, resetSeason, saveLeague, saveTeam, seedTeams } from "#systems/football.js";
+import { cancelTransfer, createTransfer, decideTransfer } from "#systems/footballTransfers.js";
+import Coin from "#models/Coin.js";
 import registerCommands from "../loaders/registerCommands.js";
 
 const log = logger.child("Dashboard");
@@ -123,6 +125,29 @@ const HANDLERS = {
   async [COMMANDS.footballLeagueDelete](_client, { id }) {
     await deleteLeague(id);
     return { ok: true };
+  },
+
+  async [COMMANDS.footballTransferCreate](client, { transfer }) {
+    return { ok: true, transfer: await createTransfer(client, transfer ?? {}) };
+  },
+
+  async [COMMANDS.footballTransferDecide](client, { id, accept }) {
+    return { ok: true, transfer: await decideTransfer(client, id, accept) };
+  },
+
+  async [COMMANDS.footballTransferCancel](client, { id }) {
+    await cancelTransfer(client, id);
+    return { ok: true };
+  },
+
+  // from the public betting page: the dashboard only passes on the Discord id it verified via OAuth
+  async [COMMANDS.footballBetPlace](client, { userId, matchId, pick, stake }) {
+    const guild = client.guilds.cache.get(env.discord.guildId);
+    const member = guild ? await guild.members.fetch(String(userId)).catch(() => null) : null;
+    if (!member) {return { ok: false, error: "Nur Mitglieder des Discord-Servers können tippen." };}
+    const bet = await placeBet(member.id, matchId, pick, Number(stake));
+    const wallet = await Coin.findOne({ userId: member.id }).lean();
+    return { ok: true, bet: { id: String(bet._id), pick: bet.pick, stake: bet.stake, odds: bet.odds }, coins: wallet?.coins ?? 0 };
   },
 };
 

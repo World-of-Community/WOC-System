@@ -374,6 +374,7 @@ export const SETTINGS_SCHEMA = {
       betting: boolean(true, "Tipps mit Coins erlaubt"),
       betMin: number(10, "Mindesteinsatz"),
       betMax: number(1000, "Höchsteinsatz"),
+      transferChannel: channel(null, "Kanal für Transfer-Gerüchte (leer = Live-Kanal der Liga)"),
     },
   },
   system: {

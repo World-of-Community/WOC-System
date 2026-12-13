@@ -8,6 +8,8 @@ export default defineModel("FootballTeam", {
   emoji: { type: String, default: "⚽" },
   color: { type: String, default: "#ff7b00" },
   stadium: { type: String, default: "" },
+  founded: { type: Number, default: null },
+  description: { type: String, default: "" },
   strength: { type: Number, default: 70, min: 1, max: 100 },
   players: {
     type: [{

@@ -25,4 +25,8 @@ export const COMMANDS = Object.freeze({
   footballTablePost: "football:table:post",
   footballLeagueSave: "football:league:save",
   footballLeagueDelete: "football:league:delete",
+  footballTransferCreate: "football:transfer:create",
+  footballTransferDecide: "football:transfer:decide",
+  footballTransferCancel: "football:transfer:cancel",
+  footballBetPlace: "football:bet:place",
 });

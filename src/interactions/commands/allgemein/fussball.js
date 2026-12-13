@@ -4,6 +4,8 @@ import FootballTeam from "#models/FootballTeam.js";
 import FootballMatch from "#models/FootballMatch.js";
 import FootballBet from "#models/FootballBet.js";
 import FootballLeague from "#models/FootballLeague.js";
+import FootballTransfer from "#models/FootballTransfer.js";
+import { averageVote } from "#systems/footballTransfers.js";
 import { UserError } from "#core/errors.js";
 import { PICKS, currentTable, ensureLeagues, getLeague, matchdayEmbed, placeBet, tableEmbed, topScorers } from "#systems/football.js";
 
@@ -47,6 +49,8 @@ async function showClub(interaction, teamId) {
     .setTitle(`${team.emoji} ${team.name}${team.nickname ? ` – ${team.nickname}` : ""}`)
     .setDescription([
       `> \`🏟️\` ${team.stadium || "Kein Stadion"} · Stärke **${team.strength}**${league ? ` · ${league.emoji} ${league.name}` : ""}`,
+      ...(team.founded ? [`> \`📜\` Gegründet **${team.founded}**`] : []),
+      ...(team.description ? [`\n${team.description}\n`] : []),
       ...POSITION_ORDER.map(([position, title]) => {
         const names = team.players.filter((p) => p.position === position).map((p) => `\`${p.number}\` ${p.name}`).join(", ");
         return names ? `> **${title}:** ${names}` : null;
@@ -76,6 +80,22 @@ async function showScorers(interaction, league) {
   await interaction.reply({
     embeds: [new EmbedBuilder().setTitle(`\`👟\` ${league.name} – Torjäger`).setDescription(lines.join("\n")).setColor("Orange")],
   });
+}
+
+const TRANSFER_ICON = { voting: "🔁", closed: "⏳", done: "✅", failed: "❌" };
+
+async function showTransfers(interaction) {
+  const transfers = await FootballTransfer.find({ status: { $ne: "cancelled" } }).sort({ createdAt: -1 }).limit(12).lean();
+  if (!transfers.length) {throw new UserError("> `❌` » Noch keine Transfers.");}
+  const teams = await teamMap();
+  const lines = transfers.map((t) => {
+    const from = teams.get(String(t.from));
+    const to = teams.get(String(t.to));
+    const chance = t.status === "voting" ? averageVote(t) : t.chance;
+    const link = t.messageId && t.channelId ? ` · [Abstimmen](https://discord.com/channels/${interaction.guildId}/${t.channelId}/${t.messageId})` : "";
+    return `${TRANSFER_ICON[t.status]} **${t.player.name}** · ${from?.short ?? "?"} ➜ ${to?.short ?? "?"} · ${chance ?? "–"} %${t.status === "voting" ? link : ""}`;
+  });
+  await interaction.reply({ embeds: [new EmbedBuilder().setTitle("`🔁` Transfers").setDescription(lines.join("\n")).setColor("Orange")] });
 }
 
 async function showBets(interaction) {
@@ -133,6 +153,7 @@ export default {
       ],
     },
     { type: 1, name: "tipps", description: "Zeigt deine letzten Tipps" },
+    { type: 1, name: "transfers", description: "Zeigt die letzten Transfer-Gerüchte und Wechsel" },
   ],
 
   async run(client, interaction) {
@@ -154,6 +175,10 @@ export default {
     }
     if (sub === "torjaeger") {
       await showScorers(interaction, league);
+      return;
+    }
+    if (sub === "transfers") {
+      await showTransfers(interaction);
       return;
     }
     if (sub === "tipps") {

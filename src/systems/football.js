@@ -298,6 +298,13 @@ export async function currentTable(league) {
 
 // --- teams (written from the dashboard) ---
 
+function cleanYear(value) {
+  if (value === null || value === undefined || value === "") {return null;}
+  const year = Math.round(Number(value));
+  if (!Number.isFinite(year) || year < 1800 || year > new Date().getFullYear()) {throw new UserError("Das Gründungsjahr muss zwischen 1800 und heute liegen.");}
+  return year;
+}
+
 function cleanTeam(input) {
   const name = String(input.name ?? "").trim();
   const short = String(input.short ?? "").trim().toUpperCase();
@@ -324,6 +331,8 @@ function cleanTeam(input) {
     nickname: String(input.nickname ?? "").trim().slice(0, 32),
     emoji: String(input.emoji ?? "⚽").trim().slice(0, 16) || "⚽",
     stadium: String(input.stadium ?? "").trim().slice(0, 48),
+    founded: cleanYear(input.founded),
+    description: String(input.description ?? "").trim().slice(0, 1000),
     active: input.active !== false,
   };
 }
